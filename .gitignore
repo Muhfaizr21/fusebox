@@ -1,0 +1,22 @@
+# Binaries
+/fusebox
+/bin/
+/dist/
+*.exe
+
+# Runtime local data
+/.fusebox/
+*.db
+*.db-shm
+*.db-wal
+admin.token
+fusebox.yaml
+
+# Frontend build & deps (web/dist is tracked/generated at build, node_modules ignored)
+web/node_modules/
+web/dist/
+
+# Go test & coverage
+coverage.out
+*.test
+.DS_Store
