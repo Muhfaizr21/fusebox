@@ -15,6 +15,8 @@ fusebox.yaml
 # Frontend build & deps (web/dist is tracked/generated at build, node_modules ignored)
 web/node_modules/
 web/dist/
+frontend/node_modules/
+frontend/dist/
 
 # Go test & coverage
 coverage.out

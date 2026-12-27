@@ -1,0 +1,351 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+}
+
+:root {
+  --rounding-xs: 4px;
+  --rounding-sm: 6px;
+  --rounding-normal: 8px;
+  --rounding-md: 12px;
+  --rounding-lg: 16px;
+  --rounding-xl: 20px;
+  --rounding-xxl: 24px;
+  --Base-White: #ffffff;
+  --grey-50: #e6e6e6;
+  --grey-100: #cdcece;
+  --grey-200: #9c9c9d;
+  --grey-300: #6a6b6c;
+  --grey-400: #434345;
+  --grey-500: #2f3031;
+  --grey-600: #1b1c1e;
+  --grey-700: #111214;
+  --grey-800: #0c0d0f;
+  --grey-900: #07080a;
+  --blue-dark: #56c2ff;
+  --red-dark: #ff6363;
+  --container-sm-width: 1064px;
+  --container-width: 1204px;
+  --navbar-height: 58px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--grey-900);
+    color: var(--Base-White);
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--grey-900);
+    overflow-x: hidden;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 1:1 Raycast Navbar (pSp8Ga_navbar) */
+.rc-navbar {
+  height: var(--navbar-height);
+  max-width: var(--container-width);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--rounding-lg);
+  background: linear-gradient(137deg, rgba(17, 18, 20, 0.65) 4.87%, rgba(12, 13, 15, 0.78) 75.88%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.15),
+    0 6px 20px -4px rgba(0, 0, 0, 0.6);
+}
+
+/* 1:1 Raycast Cyan "New" Tag (uS4-kG_tag) */
+.rc-tag-new {
+  color: #2bafff;
+  letter-spacing: 0.2px;
+  border-radius: 10px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 13px;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+.rc-tag-new::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: linear-gradient(to bottom right, rgba(5, 45, 255, 0.7), rgba(62, 243, 255, 0.7));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* 1:1 Raycast Metallic Silver Button (_3dJGfa_button _3dJGfa_light) */
+.rc-btn-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--grey-500);
+  background: var(--grey-50);
+  box-shadow:
+    0 0 0 2px rgba(0, 0, 0, 0.5),
+    0 0 14px rgba(255, 255, 255, 0.19),
+    inset 0 -1px 0.4px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0.4px #ffffff;
+  transition: background-color 0.2s, box-shadow 0.2s ease-in-out, transform 0.1s ease-in-out;
+}
+.rc-btn-light:hover {
+  background: #ffffff;
+}
+.rc-btn-light:active {
+  background: var(--grey-100);
+  transform: scale(0.985);
+}
+
+/* 1:1 Raycast Dark Glass Button (_3dJGfa_dark) */
+.rc-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  background: linear-gradient(rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.1) 100%);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.05),
+    0 0 0 1px rgba(255, 255, 255, 0.25),
+    inset 0 -1px rgba(0, 0, 0, 0.2);
+  transition: box-shadow 0.2s ease-in-out, transform 0.1s ease-in-out;
+}
+.rc-btn-dark:hover {
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 -1px rgba(0, 0, 0, 0.2);
+}
+
+/* 1:1 Raycast Hero Announcement Pill with Animated Red-White Sweep (Z-xxZq_announcement) */
+@keyframes rc-border-sweep {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.rc-announcement {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px 10px 10px;
+  border-radius: 20px;
+  background: rgba(7, 8, 10, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.11),
+    0 0 18px rgba(255, 42, 48, 0.16),
+    0 0 48px 6px rgba(255, 24, 40, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.rc-announcement:hover {
+  transform: scale(1.015);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 0 22px rgba(255, 42, 48, 0.26),
+    0 0 54px 8px rgba(255, 24, 40, 0.2);
+}
+.rc-announcement-ring {
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  border-radius: 21px;
+  padding: 1.5px;
+  overflow: hidden;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.rc-announcement-ring::before {
+  content: "";
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 295deg,
+    rgba(255, 32, 48, 0.65) 325deg,
+    #ff6363 345deg,
+    #ffffff 356deg,
+    transparent 360deg
+  );
+  animation: rc-border-sweep 4.5s linear infinite;
+}
+
+/* 1:1 Raycast Physical MacBook Keycap (h8MSgW_key) */
+.rc-mac-key {
+  --key-start: #121212;
+  --key-end: #0d0d0d;
+  height: 102px;
+  min-width: 102px;
+  border-radius: 11px;
+  padding: 13px 14px;
+  user-select: none;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(75% 75% at 50% 91.9%, var(--key-start) 0%, var(--key-end) 100%);
+  box-shadow:
+    0 1.5px 0.5px 2.5px rgba(0, 0, 0, 0.4),
+    0 0 0.5px 1px #000000,
+    inset 0 2px 1px 1px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px 1px rgba(255, 255, 255, 0.18);
+  transition:
+    opacity 0.35s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.rc-mac-key-dim {
+  opacity: 0.22;
+}
+.rc-mac-key-dim:hover {
+  opacity: 0.48;
+  transform: translateY(1px);
+}
+.rc-mac-key-glow {
+  position: relative;
+  z-index: 1;
+  opacity: 1;
+  color: #ffd6d6;
+  background: linear-gradient(180deg, #171718 0%, #231819 100%);
+  box-shadow:
+    0 0 18px 4px rgba(255, 67, 30, 0.14),
+    0 0 4px 2px rgba(255, 67, 30, 0.14),
+    inset 1px 0.5px 0.5px 0.5px rgba(255, 118, 118, 0.28),
+    inset 0 0 1px 1px rgba(255, 255, 255, 0.42),
+    inset 0 2px 1px 1px rgba(0, 0, 0, 0.3);
+}
+.rc-mac-key-glow::before {
+  content: "";
+  position: absolute;
+  inset: -12% -8%;
+  z-index: -1;
+  filter: blur(16px);
+  background: radial-gradient(56% 65%, rgba(250, 110, 110, 0.42) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* 1:1 Raycast Bento Card with 1px Masked Diagonal Specular Border (WXKsXa_card) */
+.rc-bento-card {
+  position: relative;
+  border-radius: 30px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.022);
+  isolation: isolate;
+  overflow: hidden;
+}
+.rc-bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.05) 38% 62%,
+    rgba(255, 255, 255, 0.12)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* 1:1 Raycast Automation Card (frj_5G_card) */
+.rc-auto-card {
+  background: linear-gradient(45deg, var(--grey-800) 0%, var(--grey-900) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* 1:1 Raycast App Window (ytWjRG_window) */
+.rc-window {
+  border-radius: 14px;
+  background: rgba(16, 17, 20, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 28px 70px -16px rgba(0, 0, 0, 0.85);
+}
+
+/* 1:1 Raycast Mini Keycap */
+.rc-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #1b1c1f 0%, #0f1012 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.5);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--grey-100);
+}
+
+/* 1:1 Raycast Blueprint Dotted Cell (DBt7hq_dotted) */
+.rc-blueprint-dots {
+  background-image: radial-gradient(var(--grey-500) 0.75px, transparent 0);
+  background-position: -8.5px -8.5px;
+  background-repeat: repeat;
+  background-size: 17px 17px;
+}
+
+/* Hide horizontal scrollbar on snap reels */
+.rc-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.rc-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
