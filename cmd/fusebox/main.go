@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -86,6 +87,8 @@ func runStart(args []string) error {
 		}
 	}
 
+	configureLogger(cfg.Server.LogLevel, cfg.Server.LogFormat)
+
 	dbPath := filepath.Join(cfg.Server.DataDir, "fusebox.db")
 	st, err := store.NewSQLiteStore(dbPath, 4096)
 	if err != nil {
@@ -106,18 +109,16 @@ func runStart(args []string) error {
 	}
 
 	baseURL := fmt.Sprintf("http://%s", displayHostPort(cfg.Server.Host, cfg.Server.Port))
-	fmt.Printf("fusebox v%s — LLM Cost & Runaway Loop Firewall\n", Version)
-	fmt.Printf("  Proxy Base   : %s/v1/{openai|anthropic|gemini|openrouter}\n", baseURL)
-	if cfg.Server.DashboardEnabled {
-		fmt.Printf("  Dashboard UI : %s/ui/\n", baseURL)
-	}
-	fmt.Printf("  Daily Cap    : $%.2f (%s) | Max Input: %d tokens | Loop Guard: %v (%d req / %ds)\n",
-		cfg.Budget.DailyLimitUSD,
-		cfg.Budget.Mode,
-		cfg.Firewall.MaxInputTokens,
-		cfg.Firewall.LoopDetection.Enabled,
-		cfg.Firewall.LoopDetection.MaxIdenticalRequests,
-		cfg.Firewall.LoopDetection.WindowSeconds,
+	slog.Info("fusebox started",
+		"version", Version,
+		"proxy_base", baseURL+"/v1/{openai|anthropic|gemini|openrouter}",
+		"dashboard_enabled", cfg.Server.DashboardEnabled,
+		"metrics_enabled", cfg.Server.MetricsEnabled,
+		"daily_limit_usd", cfg.Budget.DailyLimitUSD,
+		"budget_mode", cfg.Budget.Mode,
+		"max_input_tokens", cfg.Firewall.MaxInputTokens,
+		"loop_detection", cfg.Firewall.LoopDetection.Enabled,
+		"retention_days", cfg.Server.RetentionDays,
 	)
 
 	errCh := make(chan error, 1)
@@ -136,7 +137,7 @@ func runStart(args []string) error {
 		_ = app.Close()
 		return serveErr
 	case sig := <-sigCh:
-		fmt.Printf("\nreceived %s — draining connections & flushing ledger...\n", sig)
+		slog.Info("shutting down gracefully", "signal", sig.String())
 	}
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -235,6 +236,28 @@ func runStatus(args []string) error {
 		fmt.Printf("  - %s/%s (project=%s): %ds remaining\n", c.Provider, c.Model, c.Project, c.RemainingSeconds)
 	}
 	return nil
+}
+
+func configureLogger(levelStr, format string) {
+	var level slog.Level
+	switch strings.ToLower(strings.TrimSpace(levelStr)) {
+	case "debug":
+		level = slog.LevelDebug
+	case "warn":
+		level = slog.LevelWarn
+	case "error":
+		level = slog.LevelError
+	default:
+		level = slog.LevelInfo
+	}
+	opts := &slog.HandlerOptions{Level: level}
+	var handler slog.Handler
+	if strings.EqualFold(strings.TrimSpace(format), "json") {
+		handler = slog.NewJSONHandler(os.Stdout, opts)
+	} else {
+		handler = slog.NewTextHandler(os.Stdout, opts)
+	}
+	slog.SetDefault(slog.New(handler))
 }
 
 func formatUSD(v float64) string {

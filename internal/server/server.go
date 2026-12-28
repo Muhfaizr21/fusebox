@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -17,6 +18,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/muhfaiizr/fusebox/internal/alert"
@@ -40,6 +42,10 @@ type App struct {
 	proxyHandler   *proxy.Handler
 	adminToken     string
 	uiSessionToken string
+	authLimiter    *authFailureLimiter
+	stopPruneCh    chan struct{}
+	pruneWG        sync.WaitGroup
+	closeOnce      sync.Once
 	startedAt      time.Time
 	mux            *http.ServeMux
 }
@@ -87,11 +93,44 @@ func NewApp(cfg config.Config, st store.Store) (*App, error) {
 		proxyHandler:   proxyHandler,
 		adminToken:     adminToken,
 		uiSessionToken: uiToken,
+		authLimiter:    newAuthFailureLimiter(10, time.Minute),
+		stopPruneCh:    make(chan struct{}),
 		startedAt:      now,
 		mux:            http.NewServeMux(),
 	}
 	app.registerRoutes()
+	if cfg.Server.RetentionDays > 0 {
+		app.pruneWG.Add(1)
+		go app.runRetentionLoop(cfg.Server.RetentionDays)
+	}
 	return app, nil
+}
+
+func (a *App) runRetentionLoop(retentionDays int) {
+	defer a.pruneWG.Done()
+	pruneOnce := func() {
+		cutoff := time.Now().Add(-time.Duration(retentionDays) * 24 * time.Hour).UnixMilli()
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		deleted, err := a.store.PruneOlderThan(ctx, cutoff)
+		cancel()
+		if err != nil {
+			slog.Warn("sqlite retention prune failed", "error", err)
+		} else if deleted > 0 {
+			slog.Info("sqlite retention prune completed", "deleted_rows", deleted, "retention_days", retentionDays)
+		}
+	}
+
+	pruneOnce()
+	ticker := time.NewTicker(time.Hour)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ticker.C:
+			pruneOnce()
+		case <-a.stopPruneCh:
+			return
+		}
+	}
 }
 
 func (a *App) Handler() http.Handler {
@@ -103,8 +142,14 @@ func (a *App) AdminToken() string {
 }
 
 func (a *App) Close() error {
-	a.alerter.Close()
-	return a.store.Close()
+	var closeErr error
+	a.closeOnce.Do(func() {
+		close(a.stopPruneCh)
+		a.pruneWG.Wait()
+		a.alerter.Close()
+		closeErr = a.store.Close()
+	})
+	return closeErr
 }
 
 func (a *App) registerRoutes() {
@@ -133,6 +178,11 @@ func (a *App) registerRoutes() {
 	a.mux.HandleFunc("/api/admin/resume", a.guardAdmin(http.MethodPost, a.handleResume))
 	a.mux.HandleFunc("/api/admin/cooldowns/clear", a.guardAdmin(http.MethodPost, a.handleClearCooldowns))
 	a.mux.HandleFunc("/api/admin/reset-today", a.guardAdmin(http.MethodPost, a.handleResetToday))
+
+	// Prometheus metrics endpoint (protected by same token / origin / host guard)
+	if a.cfg.Server.MetricsEnabled {
+		a.mux.HandleFunc("/metrics", a.guardAdmin(http.MethodGet, a.handleMetrics))
+	}
 
 	// Embedded Dashboard UI
 	if a.cfg.Server.DashboardEnabled {
@@ -164,10 +214,19 @@ func (a *App) guardAdmin(method string, next http.HandlerFunc) http.HandlerFunc 
 			writeJSON(w, http.StatusForbidden, map[string]string{"error": "cross-origin admin access denied"})
 			return
 		}
+		now := time.Now()
+		ip := clientIP(r)
+		if allowed, retryAfter := a.authLimiter.Allow(now, ip); !allowed {
+			w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
+			writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "too many failed authentication attempts"})
+			return
+		}
 		if !a.authorizeToken(r) {
+			a.authLimiter.RecordFailure(now, ip)
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized: valid X-Fusebox-Token required"})
 			return
 		}
+		a.authLimiter.Reset(ip)
 		next(w, r)
 	}
 }

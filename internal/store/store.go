@@ -105,6 +105,8 @@ type Store interface {
 	ListRequests(ctx context.Context, f RequestFilter) ([]RequestRecord, error)
 	ListAlerts(ctx context.Context, limit int) ([]AlertRecord, error)
 	ResetDay(ctx context.Context, dayBucket string) error
+	PruneOlderThan(ctx context.Context, cutoffMs int64) (int64, error)
+	QueueDrops() int64
 	Flush(ctx context.Context) error
 	Close() error
 }

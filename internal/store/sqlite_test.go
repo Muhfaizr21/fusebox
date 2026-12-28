@@ -100,4 +100,36 @@ func TestSQLiteStoreLifecycleAndRedaction(t *testing.T) {
 	if strings.Contains(preview, "sk-ant-") || strings.Contains(preview, "AIzaSy") || strings.Contains(preview, "eyJhbG") {
 		t.Fatalf("SanitizePreview leaked credentials: %q", preview)
 	}
+
+	// Retention pruning deletes records older than cutoff while preserving fresh records
+	oldTs := now.Add(-40 * 24 * time.Hour).UnixMilli()
+	if err := st.EnqueueRequest(RequestRecord{
+		CreatedAt:    oldTs,
+		DayBucket:    DayBucketFor(now.Add(-40 * 24 * time.Hour)),
+		Provider:     "openai",
+		Model:        "gpt-4o-mini",
+		Project:      "old",
+		Endpoint:     "/v1/chat/completions",
+		StatusCode:   200,
+		UsageSource:  UsageExact,
+		PricingKnown: true,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.RecordAlert(ctx, AlertRecord{
+		CreatedAt: oldTs,
+		Level:     "warning",
+		EventType: "soft_budget",
+		Message:   "old alert",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	deleted, err := st.PruneOlderThan(ctx, now.Add(-30*24*time.Hour).UnixMilli())
+	if err != nil || deleted != 2 {
+		t.Fatalf("expected 2 pruned rows (1 req + 1 alert), got %d (err=%v)", deleted, err)
+	}
+	remaining, err := st.ListRequests(ctx, RequestFilter{Limit: 10})
+	if err != nil || len(remaining) != 2 {
+		t.Fatalf("expected 2 fresh requests preserved, got %d (err=%v)", len(remaining), err)
+	}
 }

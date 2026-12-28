@@ -34,9 +34,13 @@ type ServerConfig struct {
 	Port                   int    `yaml:"port" json:"port"`
 	DataDir                string `yaml:"data_dir" json:"data_dir"`
 	DashboardEnabled       bool   `yaml:"dashboard_enabled" json:"dashboard_enabled"`
+	MetricsEnabled         bool   `yaml:"metrics_enabled" json:"metrics_enabled"`
 	FailMode               string `yaml:"fail_mode" json:"fail_mode"`
 	MaxBodyBytes           int64  `yaml:"max_body_bytes" json:"max_body_bytes"`
 	UpstreamTimeoutSeconds int    `yaml:"upstream_timeout_seconds" json:"upstream_timeout_seconds"`
+	RetentionDays          int    `yaml:"retention_days" json:"retention_days"`
+	LogLevel               string `yaml:"log_level" json:"log_level"`
+	LogFormat              string `yaml:"log_format" json:"log_format"`
 	AdminToken             string `yaml:"admin_token,omitempty" json:"-"`
 }
 
@@ -94,9 +98,13 @@ func Default() Config {
 			Port:                   8080,
 			DataDir:                ".fusebox",
 			DashboardEnabled:       true,
+			MetricsEnabled:         true,
 			FailMode:               FailOpen,
 			MaxBodyBytes:           10 * 1024 * 1024,
 			UpstreamTimeoutSeconds: 300,
+			RetentionDays:          30,
+			LogLevel:               "info",
+			LogFormat:              "text",
 		},
 		Upstreams: UpstreamsConfig{
 			OpenAI:     "https://api.openai.com",
@@ -212,6 +220,19 @@ func (c Config) Validate() error {
 	if c.Server.UpstreamTimeoutSeconds < 1 || c.Server.UpstreamTimeoutSeconds > 3600 {
 		return errors.New("server.upstream_timeout_seconds must be between 1 and 3600")
 	}
+	if c.Server.RetentionDays < 0 || c.Server.RetentionDays > 3650 {
+		return errors.New("server.retention_days must be between 0 (disabled) and 3650")
+	}
+	switch c.Server.LogLevel {
+	case "", "debug", "info", "warn", "error":
+	default:
+		return fmt.Errorf("server.log_level must be debug, info, warn, or error, got %q", c.Server.LogLevel)
+	}
+	switch c.Server.LogFormat {
+	case "", "text", "json":
+	default:
+		return fmt.Errorf("server.log_format must be text or json, got %q", c.Server.LogFormat)
+	}
 	if !c.IsLoopbackBind() && len(strings.TrimSpace(c.Server.AdminToken)) < 16 {
 		return errors.New("non-loopback server.host requires server.admin_token or FUSEBOX_ADMIN_TOKEN (>= 16 characters)")
 	}
@@ -302,8 +323,12 @@ func DefaultYAML() string {
   port: 8080
   data_dir: ".fusebox"
   dashboard_enabled: true
+  metrics_enabled: true
   fail_mode: "fail_open" # fail_open | fail_closed
   max_body_bytes: 10485760
+  retention_days: 30     # 0 disables automatic pruning
+  log_level: "info"      # debug | info | warn | error
+  log_format: "text"     # text | json
 
 budget:
   daily_limit_usd: 5.00

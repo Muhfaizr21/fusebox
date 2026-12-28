@@ -575,6 +575,28 @@ func (s *SQLiteStore) ResetDay(ctx context.Context, dayBucket string) error {
 	return err
 }
 
+func (s *SQLiteStore) PruneOlderThan(ctx context.Context, cutoffMs int64) (int64, error) {
+	if err := s.Flush(ctx); err != nil {
+		return 0, err
+	}
+	resReq, err := s.writer.ExecContext(ctx, `DELETE FROM requests WHERE created_at < ?`, cutoffMs)
+	if err != nil {
+		return 0, err
+	}
+	reqDeleted, _ := resReq.RowsAffected()
+
+	resAlert, err := s.writer.ExecContext(ctx, `DELETE FROM alerts WHERE created_at < ?`, cutoffMs)
+	if err != nil {
+		return reqDeleted, err
+	}
+	alertDeleted, _ := resAlert.RowsAffected()
+	return reqDeleted + alertDeleted, nil
+}
+
+func (s *SQLiteStore) QueueDrops() int64 {
+	return s.queueDrops.Load()
+}
+
 func (s *SQLiteStore) Close() error {
 	if !s.closed.CompareAndSwap(false, true) {
 		return nil

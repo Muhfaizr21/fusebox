@@ -110,6 +110,27 @@ privacy:
 
 ---
 
+## Production Deployment (Single-Node)
+
+- **Requirements to build from source:** Go `1.26+`, Node `22+` (`make build`).
+- **Docker:** Multi-stage non-root image with built-in `/healthz` check:
+  ```bash
+  docker build -t fusebox:0.1.0 .
+  docker run -p 127.0.0.1:8080:8080 \
+    -v "$PWD/fusebox.yaml:/etc/fusebox/fusebox.yaml:ro" \
+    -v fusebox-data:/data \
+    -e FUSEBOX_ADMIN_TOKEN="$(openssl rand -hex 24)" \
+    fusebox:0.1.0
+  ```
+- **TLS & Public Exposure:** Terminate HTTPS in front of `fusebox` (Caddy / Nginx / Cloudflare Tunnel). Non-loopback binds refuse to boot unless `FUSEBOX_ADMIN_TOKEN` is at least 16 characters.
+- **Observability & Retention:**
+  - `server.log_format: "json"` and `server.log_level: "info"` emit structured logs via `log/slog`.
+  - `server.retention_days: 30` automatically prunes old SQLite `requests` and `alerts` rows hourly.
+  - `GET /metrics` exposes Prometheus-format gauges (requires `X-Fusebox-Token` or `Authorization: Bearer <token>`).
+- **Scale Boundary:** v0.1 uses SQLite WAL + in-memory counters for a single instance. Multi-replica horizontal scaling requires a shared backend (PostgreSQL/Redis) planned for v0.2.
+
+---
+
 ## Verification & Benchmarks
 
 ```bash
