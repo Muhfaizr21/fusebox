@@ -1,0 +1,12 @@
+{
+  "name": "fusebox",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local-first LLM cost & runaway loop firewall — unified dev scripts",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:core": "node scripts/dev.mjs --no-landing",
+    "build": "make build && npm --prefix frontend run build",
+    "test": "make test && npm --prefix frontend run typecheck"
+  }
+}
