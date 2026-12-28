@@ -49,13 +49,13 @@ type Decision struct {
 }
 
 type EngineStatus struct {
-	KillSwitchActive bool           `json:"kill_switch_active"`
-	CircuitState     string         `json:"circuit_state"` // ARMED | TRIPPED_KILL_SWITCH | TRIPPED_BUDGET | TRIPPED_COOLDOWN
-	Budget           BudgetStatus   `json:"budget"`
-	ActiveCooldowns  []CooldownInfo `json:"active_cooldowns"`
-	MaxInputTokens   int            `json:"max_input_tokens"`
+	KillSwitchActive bool                       `json:"kill_switch_active"`
+	CircuitState     string                     `json:"circuit_state"` // ARMED | TRIPPED_KILL_SWITCH | TRIPPED_BUDGET | TRIPPED_COOLDOWN
+	Budget           BudgetStatus               `json:"budget"`
+	ActiveCooldowns  []CooldownInfo             `json:"active_cooldowns"`
+	MaxInputTokens   int                        `json:"max_input_tokens"`
 	LoopConfig       config.LoopDetectionConfig `json:"loop_config"`
-	FailMode         string         `json:"fail_mode"`
+	FailMode         string                     `json:"fail_mode"`
 }
 
 type Engine struct {

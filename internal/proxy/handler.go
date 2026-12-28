@@ -6,6 +6,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"path"
 	"strconv"
 	"strings"
 	"time"
@@ -81,6 +82,9 @@ func NewHandler(
 		alerter: alerter,
 		client: &http.Client{
 			Transport: transport,
+			CheckRedirect: func(*http.Request, []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
 		},
 		adapters: adapters,
 	}
@@ -114,11 +118,20 @@ func (h *Handler) ServeProvider(providerName string) http.Handler {
 			}
 		}
 
+		if hasTraversalSegment(r.URL.Path) {
+			http.Error(w, "invalid path", http.StatusBadRequest)
+			return
+		}
+
 		inspected, err := adapter.InspectRequest(r.Method, r.URL.Path, r.URL.RawQuery, rawBody, provider.InspectOptions{
 			InjectStreamUsage: h.cfg.Firewall.InjectStreamUsage,
 		})
 		if err != nil {
 			http.Error(w, "invalid provider request", http.StatusBadRequest)
+			return
+		}
+		if hasTraversalSegment(inspected.ForwardPath) {
+			http.Error(w, "invalid upstream path", http.StatusBadRequest)
 			return
 		}
 
@@ -384,6 +397,10 @@ func streamSSE(w http.ResponseWriter, r *http.Request, body io.Reader, obs provi
 	clientCanceled := false
 
 	for {
+		if r.Context().Err() != nil {
+			clientCanceled = true
+			break
+		}
 		n, readErr := body.Read(buf)
 		if n > 0 {
 			chunk := buf[:n]
@@ -483,11 +500,16 @@ func (t *sseLineTap) Finish() {
 }
 
 func streamAndTapBody(w http.ResponseWriter, r *http.Request, body io.Reader, maxTap int) ([]byte, bool) {
+	flusher, canFlush := w.(http.Flusher)
 	var tapped bytes.Buffer
 	buf := make([]byte, 32*1024)
 	clientCanceled := false
 
 	for {
+		if r.Context().Err() != nil {
+			clientCanceled = true
+			break
+		}
 		n, readErr := body.Read(buf)
 		if n > 0 {
 			chunk := buf[:n]
@@ -502,6 +524,9 @@ func streamAndTapBody(w http.ResponseWriter, r *http.Request, body io.Reader, ma
 				clientCanceled = true
 				break
 			}
+			if canFlush {
+				flusher.Flush()
+			}
 		}
 		if readErr != nil {
 			if !errors.Is(readErr, io.EOF) && r.Context().Err() != nil {
@@ -511,6 +536,18 @@ func streamAndTapBody(w http.ResponseWriter, r *http.Request, body io.Reader, ma
 		}
 	}
 	return tapped.Bytes(), clientCanceled
+}
+
+func hasTraversalSegment(rawPath string) bool {
+	if strings.Contains(rawPath, "..") {
+		for _, seg := range strings.Split(rawPath, "/") {
+			if seg == ".." {
+				return true
+			}
+		}
+	}
+	cleaned := path.Clean("/" + rawPath)
+	return strings.Contains(cleaned, "/../") || strings.HasSuffix(cleaned, "/..")
 }
 
 func sanitizeTag(raw, fallback string, maxLen int) string {

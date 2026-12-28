@@ -212,8 +212,8 @@ func (c Config) Validate() error {
 	if c.Server.UpstreamTimeoutSeconds < 1 || c.Server.UpstreamTimeoutSeconds > 3600 {
 		return errors.New("server.upstream_timeout_seconds must be between 1 and 3600")
 	}
-	if !c.IsLoopbackBind() && strings.TrimSpace(c.Server.AdminToken) == "" {
-		return errors.New("non-loopback server.host requires server.admin_token or FUSEBOX_ADMIN_TOKEN")
+	if !c.IsLoopbackBind() && len(strings.TrimSpace(c.Server.AdminToken)) < 16 {
+		return errors.New("non-loopback server.host requires server.admin_token or FUSEBOX_ADMIN_TOKEN (>= 16 characters)")
 	}
 
 	for name, raw := range map[string]string{

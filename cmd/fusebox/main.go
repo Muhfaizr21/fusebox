@@ -228,13 +228,20 @@ func runStatus(args []string) error {
 	b := overview.Firewall.Budget
 	t := overview.Metrics.Totals
 	fmt.Printf("Circuit State : %s\n", overview.Firewall.CircuitState)
-	fmt.Printf("Day (%s) : $%.4f / $%.2f (%.1f%%) [%s]\n", b.DayBucket, b.SpentUSD, b.DailyLimitUSD, b.UsagePercent, b.Mode)
+	fmt.Printf("Day (%s) : $%.4f / %s (%.1f%%) [%s]\n", b.DayBucket, b.SpentUSD, formatUSD(b.DailyLimitUSD), b.UsagePercent, b.Mode)
 	fmt.Printf("Requests      : %d total | %d blocked (429) | %d in / %d out tokens\n", t.TotalRequests, t.BlockedCount, t.InputTokens, t.OutputTokens)
 	fmt.Printf("Cooldowns     : %d active\n", len(overview.Firewall.ActiveCooldowns))
 	for _, c := range overview.Firewall.ActiveCooldowns {
 		fmt.Printf("  - %s/%s (project=%s): %ds remaining\n", c.Provider, c.Model, c.Project, c.RemainingSeconds)
 	}
 	return nil
+}
+
+func formatUSD(v float64) string {
+	if v > 0 && v < 0.01 {
+		return fmt.Sprintf("$%.4f", v)
+	}
+	return fmt.Sprintf("$%.2f", v)
 }
 
 func runAdminAction(args []string, endpoint, successMsg string) error {

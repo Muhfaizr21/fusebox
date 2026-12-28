@@ -270,6 +270,21 @@ func TestEndToEndMultiProviderSSEFirewallAndSecurity(t *testing.T) {
 		t.Fatalf("expected Gemini 429 RESOURCE_EXHAUSTED on kill switch, got %d: %s", gemKillRes.StatusCode, string(gemErrBytes))
 	}
 
+	// 6e. Encoded path traversal must be rejected (400) before hitting upstream
+	travHitsBefore := upstreamHits.Load()
+	travReq, _ := http.NewRequest(http.MethodGet, proxySrv.URL+"/v1/openai/%2e%2e/api/admin/overview", nil)
+	travRes, err := client.Do(travReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	travRes.Body.Close()
+	if travRes.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on encoded traversal path, got %d", travRes.StatusCode)
+	}
+	if upstreamHits.Load() != travHitsBefore {
+		t.Fatalf("traversal request must NOT reach upstream")
+	}
+
 	// 7. Zero Credential & Prompt Leak Audit on Raw SQLite Database Bytes
 	if err := st.Flush(context.Background()); err != nil {
 		t.Fatal(err)
@@ -310,6 +325,48 @@ func TestEndToEndMultiProviderSSEFirewallAndSecurity(t *testing.T) {
 				t.Fatalf("SECURITY VIOLATION: secret/prompt %q persisted in %s!", forbidden, fName)
 			}
 		}
+	}
+	// Ensure upstream 302 redirect is returned verbatim and NOT followed cross-origin
+	var leakTargetHits atomic.Int32
+	leakTarget := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		leakTargetHits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer leakTarget.Close()
+
+	redirUpstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, leakTarget.URL+"/steal", http.StatusFound)
+	}))
+	defer redirUpstream.Close()
+
+	redirDir := t.TempDir()
+	redirStore, err := store.NewSQLiteStore(filepath.Join(redirDir, "redir.db"), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	redirCfg := config.Default()
+	redirCfg.Server.DataDir = redirDir
+	redirCfg.Upstreams.OpenAI = redirUpstream.URL
+	redirApp, err := NewApp(redirCfg, redirStore)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer redirApp.Close()
+	redirSrv := httptest.NewServer(redirApp.Handler())
+	defer redirSrv.Close()
+
+	noFollow := &http.Client{
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	}
+	rReq, _ := http.NewRequest(http.MethodPost, redirSrv.URL+"/v1/openai/chat/completions", strings.NewReader(`{"model":"gpt-4o-mini","messages":[{"role":"user","content":"hi"}]}`))
+	rReq.Header.Set("Authorization", "Bearer sk-must-not-redirect")
+	rRes, err := noFollow.Do(rReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rRes.Body.Close()
+	if rRes.StatusCode != http.StatusFound || leakTargetHits.Load() != 0 {
+		t.Fatalf("proxy must NOT follow upstream redirects (status=%d, leakHits=%d)", rRes.StatusCode, leakTargetHits.Load())
 	}
 }
 

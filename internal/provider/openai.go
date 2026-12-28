@@ -190,8 +190,8 @@ type openAIUsagePayload struct {
 		} `json:"delta"`
 	} `json:"choices"`
 	// OpenAI Responses API SSE delta
-	Type  string `json:"type"`
-	Delta string `json:"delta"`
+	Type     string `json:"type"`
+	Delta    string `json:"delta"`
 	Response *struct {
 		Model string `json:"model"`
 		Usage *struct {

@@ -33,9 +33,14 @@ func TestNonLoopbackRequiresAdminToken(t *testing.T) {
 		t.Fatalf("expected 0.0.0.0 without admin_token to fail validation")
 	}
 
+	cfg.Server.AdminToken = "short"
+	if err := cfg.Validate(); err == nil {
+		t.Fatalf("expected 0.0.0.0 with weak (<16 chars) admin_token to fail validation")
+	}
+
 	cfg.Server.AdminToken = "super-secret-remote-admin-token-1234"
 	if err := cfg.Validate(); err != nil {
-		t.Fatalf("expected 0.0.0.0 with admin_token to pass validation, got: %v", err)
+		t.Fatalf("expected 0.0.0.0 with strong admin_token to pass validation, got: %v", err)
 	}
 }
 
