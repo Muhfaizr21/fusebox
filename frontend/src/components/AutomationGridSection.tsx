@@ -56,7 +56,7 @@ export function AutomationGridSection() {
             />
             <div className="rc-auto-card relative z-10 grid grid-cols-1 lg:grid-cols-[380px_1fr] items-center gap-6 p-6 sm:p-8">
               {/* Left Description (frj_5G_description) */}
-              <div className="flex flex-col items-start gap-3">
+              <div className="min-w-0 flex flex-col items-start gap-3">
                 <h3 className="inline-flex items-center gap-2.5 text-[18px] font-normal text-white">
                   <FileCode size={22} className="text-[#56c2ff]" />
                   <span>{copy.automation.policyTitle}</span>
@@ -69,7 +69,7 @@ export function AutomationGridSection() {
               </div>
 
               {/* Right Floating YAML Completion Showcase (OvGovq_snippetsShowcase) */}
-              <div className="rc-window p-5">
+              <div className="rc-window min-w-0 p-5">
                 <div className="text-xs font-mono text-[#9c9c9d]"># ./fusebox init</div>
                 <pre className="mt-2.5 overflow-x-auto rounded-lg bg-[#56c2ff]/[0.07] border border-[#56c2ff]/20 p-3.5 font-mono text-[12px] leading-relaxed text-[#e6e6e6]">
                   <code>{`budget:
@@ -108,7 +108,7 @@ firewall:
           </div>
 
           {/* BOTTOM-LEFT CARD — Quicklinks / CLI Launcher Window (frj_5G_left) */}
-          <div className="rc-auto-card flex flex-col justify-between p-6 sm:p-7 gap-6">
+          <div className="rc-auto-card min-w-0 flex flex-col justify-between p-6 sm:p-7 gap-6">
             <div className="rc-window overflow-hidden">
               {/* Mini Launcher Header */}
               <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
@@ -154,7 +154,7 @@ firewall:
               </div>
 
               {/* Mini Window Footer Pill Bar (WlhA6W_footer) */}
-              <div className="flex items-center justify-between border-t border-white/[0.07] bg-[#0b0c0f] px-3.5 py-2 text-[11px] text-[#9c9c9d]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-[#0b0c0f] px-3.5 py-2 text-[11px] text-[#9c9c9d]">
                 <span>.fusebox/admin.token (0600)</span>
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1 text-white">
@@ -180,7 +180,7 @@ firewall:
           </div>
 
           {/* BOTTOM-RIGHT CARD — 3 Physical Sculpted Hotkey Caps (frj_5G_right) */}
-          <div className="rc-auto-card flex flex-col justify-between p-6 sm:p-7 gap-6">
+          <div className="rc-auto-card min-w-0 flex flex-col justify-between p-6 sm:p-7 gap-6">
             <div className="flex flex-1 items-center justify-center py-10 overflow-x-auto">
               <div className="flex items-center gap-3">
                 <div style={{ width: 96 }} className="rc-mac-key items-end text-right">

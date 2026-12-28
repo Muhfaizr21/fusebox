@@ -83,7 +83,7 @@ export function GuideWallAndStageSection() {
     <section id="guide-handbook" className="py-24 sm:py-32">
       <div className="mx-auto flex max-w-[1204px] flex-col lg:flex-row items-center justify-between gap-12 px-6">
         {/* LEFT COLUMN — Interactive Dimmed Sentence Wall (qipMHW_left + qipMHW_wall) */}
-        <div className="flex flex-1 flex-col gap-12 max-w-[440px]">
+        <div className="flex flex-1 min-w-0 flex-col gap-12 max-w-[440px]">
           <div className="text-[22px] sm:text-[25px] font-medium leading-[1.58] tracking-[0.2px] text-[#434345]">
             <span className="text-white">{copy.guide.wallHeading}</span>
             {chapters.map((ch, idx) => {
@@ -129,7 +129,7 @@ export function GuideWallAndStageSection() {
         </div>
 
         {/* RIGHT COLUMN — Glowing Ribbon Stage + Interactive macOS Handbook Editor (qipMHW_right + AyiUca_root) */}
-        <div className="flex flex-col items-center w-full lg:w-auto">
+        <div className="flex flex-col items-center w-full min-w-0 lg:w-auto">
           <div
             style={{
               boxShadow: `-60px -40px 50px -50px rgba(${meta.ribbonRgb}, 0.14)`,
@@ -148,13 +148,13 @@ export function GuideWallAndStageSection() {
             {/* Floating macOS Notes / Guide Window (AyiUca_root) */}
             <div className="rc-window relative mx-auto w-full max-w-[430px] min-h-[440px] flex flex-col justify-between p-5 sm:p-6">
               <div>
-                <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
-                  <div className="flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                     <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                     <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                   </div>
-                  <span className="text-[13px] font-medium text-white/60">
+                  <span className="min-w-0 truncate text-[13px] font-medium text-white/60">
                     {chapter.windowTitle}
                   </span>
                   <button
@@ -162,7 +162,7 @@ export function GuideWallAndStageSection() {
                     onClick={() => {
                       void handleCopyChapterCode();
                     }}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11px] font-mono text-[#cdcece] hover:bg-white/[0.1] hover:text-white"
+                    className="shrink-0 inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11px] font-mono text-[#cdcece] hover:bg-white/[0.1] hover:text-white"
                   >
                     {copiedCode ? (
                       <>

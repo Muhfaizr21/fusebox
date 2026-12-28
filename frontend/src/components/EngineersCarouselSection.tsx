@@ -92,7 +92,7 @@ export function EngineersCarouselSection() {
           }}
         >
           {/* Left Highlight Pairs (NFhuXW_highlight) */}
-          <div className="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-2 max-w-[420px]">
+          <div className="grid min-w-0 grid-cols-[auto_1fr] items-start gap-x-4 gap-y-2 max-w-[420px]">
             <span className="font-mono text-[13px] font-medium text-[#6a6b6c] pt-0.5">
               {copy.engineers.primaryGuardLabel}
             </span>
@@ -129,7 +129,7 @@ export function EngineersCarouselSection() {
           <div className="hidden lg:block h-full min-h-[150px] w-[2px] bg-[#1b1c1e]" />
 
           {/* Right Quote Block (NFhuXW_quote) */}
-          <div className="relative max-w-[480px] pl-4 lg:pl-2">
+          <div className="relative min-w-0 max-w-[480px] pl-4 lg:pl-2">
             <span
               aria-hidden="true"
               className="pointer-events-none select-none absolute -top-6 -left-3 font-mono text-[54px] font-bold leading-none text-[#1b1c1e]"

@@ -41,7 +41,7 @@ export function KeyboardMetricsSection() {
     <section id="benchmarks" className="relative overflow-hidden py-20 sm:py-28">
       <div className="mx-auto grid max-w-[1204px] grid-cols-1 lg:grid-cols-[380px_1fr] items-center gap-12 lg:gap-16 px-6">
         {/* Left Copy Column (o1EREW_text) */}
-        <div className="flex flex-col items-start gap-7 max-w-[340px]">
+        <div className="min-w-0 flex flex-col items-start gap-7 max-w-[340px]">
           <div className="text-[20px] font-medium leading-[1.45] tracking-[0.2px]">
             <h2 className="text-white">{copy.keyboard.heading}</h2>
             <p className="text-[#6a6b6c] mt-1">
@@ -58,7 +58,7 @@ export function KeyboardMetricsSection() {
         {/* Right Full Physical MacBook Keyboard Matrix (o1EREW_keyboard + h8MSgW_keyboard) */}
         <div
           aria-label="fusebox performance pillars embedded in physical keyboard grid"
-          className="isolate overflow-hidden py-3 pl-2"
+          className="isolate min-w-0 overflow-hidden py-3 pl-2"
           style={{
             WebkitMaskImage:
               'radial-gradient(95% 74% at 22% 48%, #d9d9d9 22%, rgba(217,217,217,0) 86%)',

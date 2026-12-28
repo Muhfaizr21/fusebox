@@ -48,11 +48,11 @@ export function FirewallAssistantBentoSection() {
         {/* 2-Row Bento Grid (mhqQ5G_bento: Row 1 spans 2 cols, Row 2 has 2 equal cols) */}
         <div className="mt-14 grid grid-cols-1 lg:grid-cols-2 gap-7">
           {/* ROW 1 — Full-Width Split App Window Card (RhnfLq_ sidebar + MUYDYa_chat pane) */}
-          <div className="rc-bento-card lg:col-span-2 flex flex-col">
-            <div className="rc-window mb-6 overflow-hidden">
+          <div className="rc-bento-card lg:col-span-2 flex flex-col min-w-0">
+            <div className="rc-window mb-6 w-full min-w-0 overflow-hidden">
               <div className="grid grid-cols-1 md:grid-cols-[250px_1fr] min-h-[430px] divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
                 {/* Left Sidebar (RhnfLq_group) */}
-                <div className="bg-[#0c0d10] p-3.5 flex flex-col gap-3">
+                <div className="min-w-0 bg-[#0c0d10] p-3.5 flex flex-col gap-3">
                   <div className="flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium text-[#6a6b6c]">
                     <FolderSimple size={15} />
                     <span>{copy.firewallBento.sidebarIngress}</span>
@@ -76,7 +76,7 @@ export function FirewallAssistantBentoSection() {
                             key={sc.id}
                             type="button"
                             onClick={() => setSelectedId(sc.id)}
-                            className={`min-h-10 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors ${
+                            className={`min-h-10 rounded-lg px-2.5 py-2 text-left text-[13px] leading-snug transition-colors ${
                               isSelected
                                 ? 'bg-white/[0.09] font-medium text-white'
                                 : 'text-[#9c9c9d] hover:bg-white/[0.04] hover:text-[#e6e6e6]'
@@ -91,17 +91,17 @@ export function FirewallAssistantBentoSection() {
                 </div>
 
                 {/* Right Chat / Pipeline Trace Pane (MUYDYa_chat) */}
-                <div className="flex flex-col justify-between bg-[#101114]">
+                <div className="min-w-0 flex flex-col justify-between bg-[#101114]">
                   {/* Window Top Header */}
-                  <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
-                    <div>
+                  <div className="flex flex-wrap items-start sm:items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-3.5">
+                    <div className="min-w-0">
                       <div className="text-[14px] font-medium text-white">
                         {activeCopy?.label ?? active.label}
                       </div>
                       <div className="text-[12px] text-[#6a6b6c]">{active.providerTag}</div>
                     </div>
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                      className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium ${
                         active.verdictType === 'blocked'
                           ? 'border-[#ff6363]/40 bg-[#ff6363]/15 text-[#ff8a8a]'
                           : active.verdictType === 'warning'
@@ -114,9 +114,9 @@ export function FirewallAssistantBentoSection() {
                   </div>
 
                   {/* Middle Trace Content (Bubble + ToolCall Rows + Wire JSON) */}
-                  <div className="p-5 flex flex-col gap-4">
+                  <div className="min-w-0 p-5 flex flex-col gap-4">
                     {/* Incoming Request Bubble (_2Bjs8W_bubble with Ue6KlW_pill inline tags) */}
-                    <div className="self-end rounded-2xl border border-white/10 bg-[#18191e] px-4 py-2.5 text-[13px] text-[#e6e6e6]">
+                    <div className="self-end max-w-full break-words rounded-2xl border border-white/10 bg-[#18191e] px-4 py-2.5 text-[13px] leading-relaxed text-[#e6e6e6]">
                       {copy.firewallBento.bubblePrefix}{' '}
                       <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[12px] text-white">
                         <Lightning size={12} className="text-[#ff6363]" weight="fill" />
@@ -130,36 +130,36 @@ export function FirewallAssistantBentoSection() {
                     </div>
 
                     {/* Tool-Call Style Firewall Execution Rows (j4Wm4q_tools) */}
-                    <div className="flex flex-col gap-2 pl-1">
+                    <div className="min-w-0 flex flex-col gap-2.5 pl-1">
                       {active.steps.map((st, sIdx) => {
                         const stepCopy = activeCopy?.steps[sIdx];
                         return (
                           <div
                             key={st.stage}
-                            className="flex items-center justify-between gap-3 text-[13px]"
+                            className="flex items-start justify-between gap-3 text-[13px]"
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex items-start gap-2.5 min-w-0 flex-1">
                               {st.state === 'block' ? (
                                 <ShieldWarning
                                   size={16}
                                   weight="fill"
-                                  className="text-[#ff6363] shrink-0"
+                                  className="mt-0.5 text-[#ff6363] shrink-0"
                                 />
                               ) : (
                                 <CheckCircle
                                   size={16}
                                   weight="fill"
-                                  className="text-emerald-400 shrink-0"
+                                  className="mt-0.5 text-emerald-400 shrink-0"
                                 />
                               )}
-                              <span className="text-[#cdcece] truncate">
+                              <span className="min-w-0 break-words leading-snug text-[#cdcece]">
                                 <strong className="font-medium text-white">
                                   {stepCopy?.stage ?? st.stage}:
                                 </strong>{' '}
                                 {stepCopy?.detail ?? st.detail}
                               </span>
                             </div>
-                            <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#9c9c9d] shrink-0">
+                            <span className="mt-0.5 rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] text-[#9c9c9d] shrink-0 whitespace-nowrap">
                               {st.timing}
                             </span>
                           </div>
@@ -168,21 +168,21 @@ export function FirewallAssistantBentoSection() {
                     </div>
 
                     {/* Output JSON Envelope (dSRCBG_message) */}
-                    <pre className="overflow-x-auto rounded-xl border border-white/[0.07] bg-[#08090c] p-3.5 font-mono text-[11.5px] leading-relaxed text-[#cdcece]">
+                    <pre className="w-full max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-white/[0.07] bg-[#08090c] p-3.5 font-mono text-[11.5px] leading-relaxed text-[#cdcece]">
                       <code>{active.payloadJSON}</code>
                     </pre>
                   </div>
 
                   {/* Bottom Composer Bar (D6--Sa_footer) */}
                   <div className="border-t border-white/[0.07] px-4 py-3">
-                    <div className="flex items-center justify-between rounded-full border border-white/10 bg-[#15161a] px-3.5 py-2 text-xs text-[#6a6b6c]">
-                      <div className="flex items-center gap-2 truncate">
-                        <Plus size={14} className="text-[#9c9c9d]" />
+                    <div className="flex items-center justify-between gap-3 min-w-0 rounded-full border border-white/10 bg-[#15161a] px-3.5 py-2 text-xs text-[#6a6b6c]">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <Plus size={14} className="text-[#9c9c9d] shrink-0" />
                         <span className="font-mono truncate">
                           {activeCopy?.payloadTitle ?? active.payloadTitle}
                         </span>
                       </div>
-                      <span className="font-mono text-[11px] text-[#9c9c9d] shrink-0">
+                      <span className="font-mono text-[11px] text-[#9c9c9d] shrink-0 whitespace-nowrap">
                         {copy.firewallBento.composerRight}
                       </span>
                     </div>
@@ -198,8 +198,8 @@ export function FirewallAssistantBentoSection() {
           </div>
 
           {/* ROW 2, COL 1 — Quick Drop-In Bar (XFvUVG_visual) */}
-          <div className="rc-bento-card flex flex-col justify-between">
-            <div className="rc-window mb-6 p-4">
+          <div className="rc-bento-card min-w-0 flex flex-col justify-between">
+            <div className="rc-window mb-6 min-w-0 p-4">
               <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <FuseboxRayMark size={18} />
@@ -220,7 +220,7 @@ export function FirewallAssistantBentoSection() {
                     <button
                       type="button"
                       onClick={() => setActiveRouteIdx(idx)}
-                      className={`w-full rounded-lg px-2.5 py-2 text-left font-mono text-[12px] truncate transition-colors ${
+                      className={`block w-full min-w-0 rounded-lg px-2.5 py-2 text-left font-mono text-[12px] truncate transition-colors ${
                         idx === activeRouteIdx
                           ? 'bg-white/[0.08] text-white'
                           : 'text-[#9c9c9d] hover:bg-white/[0.04] hover:text-[#e6e6e6]'
@@ -242,8 +242,8 @@ export function FirewallAssistantBentoSection() {
           </div>
 
           {/* ROW 2, COL 2 — Multi-Provider Accounting Graph (Lrz6Zq_visual) */}
-          <div className="rc-bento-card flex flex-col justify-between">
-            <div className="rc-window mb-6 p-5 flex flex-col justify-center gap-4 min-h-[268px]">
+          <div className="rc-bento-card min-w-0 flex flex-col justify-between">
+            <div className="rc-window mb-6 min-w-0 p-5 flex flex-col justify-center gap-4 min-h-[268px]">
               <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#15161b] px-4 py-3">
                 <span className="inline-flex items-center gap-2 text-xs font-medium text-white">
                   <TerminalWindow size={16} className="text-[#9c9c9d]" />

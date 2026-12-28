@@ -174,8 +174,8 @@ export function PreFooterKeyboardAndFooter() {
               </p>
             </div>
 
-            <div className="flex w-full max-w-[460px] items-center gap-2">
-              <code className="flex-1 truncate rounded-[8px] border border-white/10 bg-[#0c0d0f] px-3.5 py-2.5 font-mono text-[12px] text-[#cdcece]">
+            <div className="flex w-full min-w-0 max-w-[460px] items-center gap-2">
+              <code className="flex-1 min-w-0 truncate rounded-[8px] border border-white/10 bg-[#0c0d0f] px-3.5 py-2.5 font-mono text-[12px] text-[#cdcece]">
                 {quickEnv}
               </code>
               <button
