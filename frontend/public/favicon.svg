@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="fbGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#FF6363" stop-opacity="0.32" />
+      <stop offset="65%" stop-color="#FF6363" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#07080A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="fbBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171215" />
+      <stop offset="100%" stop-color="#07080A" />
+    </linearGradient>
+    <linearGradient id="fbStroke" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8A8A" />
+      <stop offset="100%" stop-color="#FF4747" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#fbBg)" />
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#fbGlow)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="13.25" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" />
+  <path d="M32 10L54 32L32 54L10 32L32 10Z" stroke="url(#fbStroke)" stroke-width="3.6" stroke-linejoin="round" />
+  <path d="M33.6 20.5L24.2 33.4H32.5L30.4 43.5L39.8 30.6H31.5L33.6 20.5Z" fill="#FF6363" />
+</svg>
