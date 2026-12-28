@@ -22,3 +22,4 @@ frontend/dist/
 coverage.out
 *.test
 .DS_Store
+.vercel/
